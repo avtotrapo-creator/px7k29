@@ -5,7 +5,7 @@
 <script>
 // Force fresh load — bypass any cached old version
 (function(){
-  var V='v49';
+  var V='v50';
   if(location.search.indexOf('v='+V)===-1){
     location.replace('?v='+V);
   }
@@ -59,6 +59,35 @@ body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; backg
 .menu-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:400; }
 .menu-panel { position:fixed; top:0; left:0; height:100%; width:84%; max-width:370px; background:#fff; color:#1a1a1a; z-index:401; box-shadow:2px 0 22px rgba(0,0,0,.28); transform:translateX(-100%); transition:transform .22s ease; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:30px; }
 .menu-panel.on { transform:translateX(0); }
+/* შეფასების SMS (v50) */
+.rsms-bn { display:none; background:#fff4f5; border:1.5px solid #f5c2c8; color:#1a1a1a; border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:14px; font-weight:700; line-height:1.45; cursor:pointer; }
+.rsms-bn.done { background:#f0fdf4; border-color:#bbf7d0; cursor:default; }
+.rsms-sub { font-size:11px; font-weight:600; color:#999; margin-top:2px; }
+#rsms-modal { display:none; position:fixed; inset:0; z-index:650; background:rgba(0,0,0,.55); align-items:flex-end; justify-content:center; padding:16px; }
+.rsms-box { background:#fff; color:#1a1a1a; border-radius:22px; padding:18px 16px calc(16px + env(safe-area-inset-bottom)); width:100%; max-width:440px; max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.rsms-box h3 { margin:0 0 10px; font-size:17px; font-weight:900; display:flex; justify-content:space-between; align-items:center; }
+.rsms-txt { font-size:12px; color:#666; background:#f7f7f7; border-radius:12px; padding:9px 11px; margin-bottom:10px; line-height:1.5; word-break:break-word; }
+.rsms-txt span { color:#999; font-size:11px; }
+.rsms-row { font-size:14px; margin-bottom:8px; }
+.rsms-list { font-size:14px; font-weight:700; line-height:1.8; max-height:34vh; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:6px 12px; margin-bottom:10px; }
+.rsms-inv { font-size:13px; color:#c0392b; background:#fff4f5; border-radius:12px; padding:8px 11px; margin-bottom:10px; line-height:1.6; }
+.rsms-res { font-size:14px; background:#f0fdf4; border-radius:12px; padding:10px 12px; margin-bottom:10px; line-height:1.6; }
+.rsms-msg { font-size:13px; font-weight:700; color:#c0392b; margin-bottom:10px; }
+.rsms-done { font-size:13px; color:#666; text-align:center; padding:10px; }
+.rsms-go { width:100%; padding:16px; background:#27ae60; color:#fff; border:none; border-radius:14px; font-size:17px; font-weight:900; cursor:pointer; margin:4px 0 10px; box-shadow:0 4px 14px rgba(39,174,96,.3); }
+.rsms-go:disabled { opacity:.6; }
+.rsms-test { margin-top:8px; font-size:13px; color:#666; }
+.rsms-test summary { cursor:pointer; padding:6px 0; }
+.rsms-test input { width:100%; padding:10px 12px; border:1.5px solid #e8e8e8; border-radius:12px; font-size:16px; margin:6px 0; box-sizing:border-box; }
+.rsms-test button { width:100%; padding:11px; background:#f0f0f0; color:#333; border:none; border-radius:12px; font-size:14px; font-weight:800; cursor:pointer; }
+.rsms-pin { text-align:center; color:#999; font-size:12px; margin-top:10px; text-decoration:underline; cursor:pointer; }
+body.dark .rsms-bn { background:#2a1517; border-color:#5a2a30; color:#f0f0f0; }
+body.dark .rsms-bn.done { background:#0d2b1a; border-color:#1a4a2a; }
+body.dark .rsms-box { background:#1e1e1e; color:#f0f0f0; }
+body.dark .rsms-txt, body.dark .rsms-test button { background:#2a2a2a; color:#ccc; }
+body.dark .rsms-list { border-color:#333; }
+body.dark .rsms-inv { background:#2a1517; }
+body.dark .rsms-res { background:#0d2b1a; }
 body.dark .menu-panel { background:#1a1a1a; color:#f0f0f0; }
 
 .wrap { flex:1; padding:14px; max-width:660px; margin:0 auto; width:100%; }
@@ -322,6 +351,7 @@ body.dark .cs-row { border-color:#2a2a2a; }
   </div>
 
   <div class="wrap">
+    <div class="rsms-bn" id="rsms-banner" onclick="if(!_rsmsSentToday()) rsmsOpen()"></div>
     <div class="stats" id="stats" style="display:none">
       <div class="stat"><div class="snum" id="s-all">0</div><div class="slbl">დღეს სულ</div></div>
       <div class="stat"><div class="snum" id="s-wait" style="color:#f39c12">0</div><div class="slbl">დღეს მოლოდინი</div></div>
@@ -364,6 +394,15 @@ body.dark .cs-row { border-color:#2a2a2a; }
     <div onclick="closeMenu()" style="font-size:24px;cursor:pointer;line-height:1;opacity:.9">✕</div>
   </div>
   <div id="menu-body" style="padding:16px"></div>
+  <div style="padding:0 16px 16px"><button onclick="rsmsOpen()" style="width:100%;padding:13px;background:#fff4f5;color:#c0392b;border:1.5px solid #f5c2c8;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer">📩 შეფასების SMS</button></div>
+</div>
+
+<!-- შეფასების SMS (v50) -->
+<div id="rsms-modal" onclick="rsmsClose()">
+  <div class="rsms-box" onclick="event.stopPropagation()">
+    <h3><span>📩 შეფასების SMS · დღეს</span><span onclick="rsmsClose()" style="cursor:pointer;font-size:22px;color:#999">✕</span></h3>
+    <div id="rsms-body"></div>
+  </div>
 </div>
 
 <!-- ASSIGN MODAL -->
@@ -1672,6 +1711,169 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
   }
   document.addEventListener('touchmove', function(e){ if(_menuOpen()) e.preventDefault(); }, {passive:false});
   document.addEventListener('wheel',     function(e){ if(_menuOpen()) e.preventDefault(); }, {passive:false});
+})();
+</script>
+<script>
+/* ===== შეფასების SMS (v50) — მხოლოდ ადმინებისთვის. ბაზაში არაფერს წერს. ===== */
+var RSMS_SENDERS = ['ავთო','ხათო'];          // ვისაც ზოლი უჩანს
+var RSMS_FROM = 20, RSMS_TO = 22;             // ზოლი ჩანს 20:00–21:59 (თბილისი)
+var RSMS_SEND_TO = 23;                         // გაგზავნა შესაძლებელია 22:59-მდე
+var _rsmsPrev = null, _rsmsPrevAt = 0, _rsmsBusy = false, _rsmsLoading = false;
+
+function _rsmsTb(){
+  var d = new Date();
+  return {
+    date: d.toLocaleDateString('en-CA',{timeZone:'Asia/Tbilisi'}),
+    hour: Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tbilisi',hour:'2-digit',hourCycle:'h23'}).format(d))
+  };
+}
+function _rsmsOk(){ return RSMS_SENDERS.indexOf(me)>=0; }
+function _rsmsSentToday(){
+  try{ var s=JSON.parse(localStorage.getItem('pw_rsms_sent')||'null'); return (s && s.date===_rsmsTb().date) ? s : null; }catch(_){ return null; }
+}
+function _rsmsPin(force){
+  var p = force ? '' : (localStorage.getItem('pw_rsms_pin')||'');
+  if(!p){
+    p = (prompt('შეფასების SMS — ჩაწერე შენი PIN (Supabase-ში REVIEW_SMS_PIN)')||'').trim();
+    if(p) localStorage.setItem('pw_rsms_pin', p);
+  }
+  return p;
+}
+function _rsmsErr(code){
+  var m = {
+    bad_pin:'PIN არასწორია. სცადე თავიდან.',
+    outside_window:'გაგზავნა შესაძლებელია მხოლოდ 20:00–22:59.',
+    date_changed:'დღე შეიცვალა, სია განახლდა.',
+    nothing_to_send:'გასაგზავნი ნომერი არ არის.',
+    too_many:'ძალიან ბევრი ნომერია ერთ საღამოს (150-ზე მეტი).',
+    bad_phone:'ნომერი არასწორია (9 ციფრი, იწყება 5-ით).',
+    not_installed:'პროგრამა ჯერ არ არის ჩასმული Supabase-ში.',
+    network:'ინტერნეტი ან სერვერი არ პასუხობს. სცადე ცოტა ხანში.'
+  };
+  return m[code] || ('შეცდომა: '+code);
+}
+function _rsmsCall(body){
+  var pin = _rsmsPin(false);
+  if(!pin) return Promise.reject('bad_pin');
+  body.pin = pin;
+  return fetch(SUPA_URL+'/functions/v1/review-sms',{method:'POST',headers:_sh(),body:JSON.stringify(body)})
+    .catch(function(){ throw 'network'; })
+    .then(function(r){
+      if(r.status===404) throw 'not_installed';
+      return r.json().catch(function(){ return {error:'network'}; }).then(function(j){
+        if(j && j.error){ if(j.error==='bad_pin') localStorage.removeItem('pw_rsms_pin'); throw j.error; }
+        return j;
+      });
+    });
+}
+function _rsmsLoad(force){
+  if(_rsmsLoading) return Promise.resolve(_rsmsPrev);
+  if(!force && _rsmsPrev && Date.now()-_rsmsPrevAt<5*60000) return Promise.resolve(_rsmsPrev);
+  _rsmsLoading=true;
+  return _rsmsCall({action:'preview'}).then(function(j){
+    _rsmsPrev=j; _rsmsPrevAt=Date.now(); _rsmsLoading=false; return j;
+  },function(e){ _rsmsLoading=false; throw e; });
+}
+
+/* ზოლი „დღეს" გვერდზე */
+function rsmsBanner(){
+  var el=document.getElementById('rsms-banner'); if(!el) return;
+  var t=_rsmsTb();
+  var show = _rsmsOk() && tab==='today' && t.hour>=RSMS_FROM && t.hour<RSMS_TO;
+  if(!show){ el.style.display='none'; return; }
+  el.style.display='block';
+  var s=_rsmsSentToday();
+  if(s){ el.innerHTML='✅ შეფასების SMS დღეს გაიგზავნა '+esc(s.at)+'-ზე · წავიდა '+s.sent+(s.failed?(' · ვერ წავიდა '+s.failed):''); el.className='rsms-bn done'; return; }
+  el.className='rsms-bn';
+  if(!localStorage.getItem('pw_rsms_pin')){ el.innerHTML='📩 შეფასების SMS · დააჭირე დასაწყებად'; return; }
+  if(_rsmsPrev && _rsmsPrev.date===t.date){
+    el.innerHTML='📩 დღეს <b>'+_rsmsPrev.recipients.length+'</b> კლიენტს წავა შეფასების SMS · ბალანსი: <b>'+esc(_rsmsPrev.balance==null?'?':_rsmsPrev.balance)+'</b><div class="rsms-sub">დააჭირე სიის სანახავად</div>';
+  } else {
+    el.innerHTML='📩 შეფასების SMS · იტვირთება…';
+  }
+  _rsmsLoad(false).then(function(j){
+    if(j && j.date===t.date && !_rsmsSentToday() && tab==='today')
+      el.innerHTML='📩 დღეს <b>'+j.recipients.length+'</b> კლიენტს წავა შეფასების SMS · ბალანსი: <b>'+esc(j.balance==null?'?':j.balance)+'</b><div class="rsms-sub">დააჭირე სიის სანახავად</div>';
+  },function(e){ el.innerHTML='📩 შეფასების SMS · '+esc(_rsmsErr(e))+'<div class="rsms-sub">დააჭირე თავიდან საცდელად</div>'; });
+}
+
+/* ფანჯარა: სია, „გაგზავნა", ტესტი */
+function rsmsOpen(){
+  if(!_rsmsOk()) return;
+  closeMenu && document.getElementById('menu-panel').classList.contains('on') && closeMenu();
+  document.getElementById('rsms-modal').style.display='flex';
+  rsmsRender(null,'იტვირთება…');
+  _rsmsLoad(true).then(function(){ rsmsRender(null,''); rsmsBanner(); },
+    function(e){ rsmsRender(null,_rsmsErr(e)); rsmsBanner(); });
+}
+function rsmsClose(){ if(_rsmsBusy) return; document.getElementById('rsms-modal').style.display='none'; }
+function rsmsRender(res,msg){
+  var b=document.getElementById('rsms-body'); if(!b) return;
+  var t=_rsmsTb(), p=_rsmsPrev, s=_rsmsSentToday(), h='';
+  if(msg) h+='<div class="rsms-msg">'+esc(msg)+'</div>';
+  if(p && p.date===t.date){
+    h+='<div class="rsms-txt">„'+esc(p.text)+'"<br><span>თითო SMS ≈ '+p.partsPerSms+' ნაწილი</span></div>';
+    h+='<div class="rsms-row"><b>'+p.recipients.length+'</b> ნომერი · ბალანსი: <b>'+esc(p.balance==null?'?':p.balance)+'</b>'+(p.balanceError?' <span style="color:#c0392b">('+esc(p.balanceError)+')</span>':'')+'</div>';
+    h+='<div class="rsms-list">'+p.recipients.map(function(r){ return '<div>'+esc(r.phone)+(r.done?' <span style="color:#27ae60">✓ მიტანილი</span>':'')+'</div>'; }).join('')+'</div>';
+    if(p.invalid && p.invalid.length){
+      h+='<div class="rsms-inv"><b>ეს '+p.invalid.length+' ვერ წავა</b> (ნომერი არასწორია ან არ არის):'+p.invalid.map(function(x){ return '<div>'+esc(x.value)+'</div>'; }).join('')+'</div>';
+    }
+    if(res){
+      h+='<div class="rsms-res">✅ წავიდა: <b>'+res.sent+'</b>'+(res.failed?' · ❌ ვერ წავიდა: <b>'+res.failed+'</b>':'')+'<br>დარჩენილი ბალანსი: <b>'+esc(res.balance==null?'?':res.balance)+'</b>';
+      var bad=(res.results||[]).filter(function(r){return !r.ok;});
+      if(bad.length) h+='<div style="margin-top:6px">'+bad.map(function(r){ return esc(r.phone)+' — '+esc(r.error); }).join('<br>')+'</div>';
+      h+='</div>';
+    }
+    if(s){
+      h+='<div class="rsms-done">დღეს უკვე გაიგზავნა '+esc(s.at)+'-ზე (წავიდა '+s.sent+'). მეორედ აღარ გაიგზავნება.</div>';
+    } else if(t.hour<RSMS_FROM || t.hour>=RSMS_SEND_TO){
+      h+='<div class="rsms-done">გაგზავნის ღილაკი ჩაირთვება 20:00-ზე (22:59-მდე).</div>';
+    } else if(p.recipients.length){
+      h+='<button class="rsms-go" id="rsms-go" onclick="rsmsSend()">✅ გაგზავნა ('+p.recipients.length+')</button>';
+    }
+  }
+  h+='<details class="rsms-test"><summary>🧪 ტესტი ერთ ნომერზე</summary>'
+    +'<input id="rsms-tnum" type="tel" inputmode="numeric" placeholder="5XXXXXXXX">'
+    +'<button onclick="rsmsTest()">გაგზავნე ტესტი</button>'
+    +'<div class="rsms-pin" onclick="_rsmsPin(true);rsmsOpen()">PIN-ის შეცვლა</div></details>';
+  b.innerHTML=h;
+}
+function rsmsSend(){
+  if(_rsmsBusy || _rsmsSentToday()) return;
+  var p=_rsmsPrev, t=_rsmsTb();
+  if(!p || p.date!==t.date || !p.recipients.length) return;
+  if(!confirm('გაიგზავნოს შეფასების SMS '+p.recipients.length+' კლიენტზე?')) return;
+  _rsmsBusy=true;
+  var btn=document.getElementById('rsms-go'); if(btn){ btn.disabled=true; btn.textContent='იგზავნება…'; }
+  _rsmsCall({action:'send', date:p.date, phones:p.recipients.map(function(r){return r.phone;})}).then(function(res){
+    _rsmsBusy=false;
+    var now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tbilisi',hour:'2-digit',minute:'2-digit'});
+    if(res.sent>0) localStorage.setItem('pw_rsms_sent', JSON.stringify({date:p.date, at:now, sent:res.sent, failed:res.failed}));
+    rsmsRender(res,''); rsmsBanner();
+  },function(e){
+    _rsmsBusy=false;
+    if(e==='date_changed'){ _rsmsLoad(true).then(function(){ rsmsRender(null,_rsmsErr(e)); }); return; }
+    rsmsRender(null,_rsmsErr(e));
+  });
+}
+function rsmsTest(){
+  if(_rsmsBusy) return;
+  var n=(document.getElementById('rsms-tnum').value||'').trim();
+  if(!n){ alert('ჩაწერე ნომერი'); return; }
+  if(!confirm('სატესტო SMS გაიგზავნოს ნომერზე '+n+'?')) return;
+  _rsmsBusy=true;
+  _rsmsCall({action:'test', phone:n}).then(function(res){
+    _rsmsBusy=false;
+    var r=res.results&&res.results[0];
+    rsmsRender(null, r&&r.ok ? ('✅ ტესტი გაიგზავნა '+r.phone+'-ზე · ბალანსი: '+(res.balance==null?'?':res.balance)) : ('❌ ტესტი ვერ წავიდა: '+(r?r.error:'?')));
+  },function(e){ _rsmsBusy=false; rsmsRender(null,_rsmsErr(e)); });
+}
+
+(function(){
+  var _r0 = render;
+  render = function(){ var x=_r0.apply(this, arguments); try{ rsmsBanner(); }catch(_){} return x; };
+  setInterval(function(){ try{ rsmsBanner(); }catch(_){} }, 60000);
+  try{ rsmsBanner(); }catch(_){}
 })();
 </script>
 <script>
