@@ -5,7 +5,7 @@
 <script>
 // Force fresh load — bypass any cached old version
 (function(){
-  var V='v50';
+  var V='v51';
   if(location.search.indexOf('v='+V)===-1){
     location.replace('?v='+V);
   }
@@ -881,18 +881,17 @@ function login(n,r){
   render();
 }
 function doRefresh(){
+  // სწრაფი განახლება (v51): გვერდს აღარ გადატვირთავს — მხოლოდ შეკვეთებს ჩამოტვირთავს ბაზიდან.
+  // ახალი ვერსია ჩამოიტვირთება, როცა აპს დახურავ და თავიდან გახსნი.
   var btn=document.getElementById('ref-btn');
   if(btn){ btn.style.opacity='.4'; btn.style.pointerEvents='none'; }
-  // სრული განახლება — გვერდსაც გადატვირთავს (უახლესი ვერსია) და მონაცემებსაც ჩამოტვირთავს.
-  // network-first service worker-ის წყალობით ყოველთვის ახალი ვერსია ჩამოიტვირთება.
-  try{ location.reload(); }
-  catch(e){
-    cloudLoad().then(function(a){
-      if(a && a.length>0){ store(a); }
-      render();
-      if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
-    });
-  }
+  function done(){ if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; } }
+  var t=setTimeout(done,15000);
+  cloudLoad().then(function(a){
+    if(a && a.length>0){ store(a); }
+    render(); _showSyncTime();
+    clearTimeout(t); done();
+  }).catch(function(){ clearTimeout(t); done(); });
 }
 function logout(){
   localStorage.removeItem('pw4_session');
